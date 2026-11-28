@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "Teams Notification Integration - Phase 1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8000"},
+    {"key": "apiKey", "value": "change-me-local-dev-key"}
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {"method": "GET", "url": "{{baseUrl}}/health"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('status is ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+      ]}}]
+    },
+    {
+      "name": "Pipeline failure event - 202",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/events",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "X-API-Key", "value": "{{apiKey}}"}
+        ],
+        "body": {"mode": "raw", "raw": "{\n  \"source\": \"DataPipeline\",\n  \"event_type\": \"PIPELINE_FAILURE\",\n  \"priority\": \"HIGH\",\n  \"message\": \"Customer data pipeline failed\",\n  \"timestamp\": \"2026-11-09T10:30:00\",\n  \"details\": {\n    \"pipeline\": \"Customer Data Pipeline\",\n    \"source_system\": \"SQL Server\",\n    \"target_system\": \"Snowflake\",\n    \"failed_records\": 25,\n    \"error\": \"Data reconciliation mismatch\"\n  }\n}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('202 Accepted', () => pm.response.to.have.status(202));",
+        "pm.test('event_id returned', () => pm.expect(pm.response.json().event_id).to.be.a('string'));"
+      ]}}]
+    },
+    {
+      "name": "Pipeline success event - 202",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/events",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "X-API-Key", "value": "{{apiKey}}"}
+        ],
+        "body": {"mode": "raw", "raw": "{\n  \"source\": \"DataPipeline\",\n  \"event_type\": \"PIPELINE_SUCCESS\",\n  \"priority\": \"LOW\",\n  \"message\": \"Customer data pipeline completed successfully\",\n  \"timestamp\": \"2026-11-09T11:00:00\"\n}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('202 Accepted', () => pm.response.to.have.status(202));"
+      ]}}]
+    },
+    {
+      "name": "Missing API key - 401",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/events",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"source\": \"DataPipeline\",\n  \"event_type\": \"PIPELINE_FAILURE\",\n  \"message\": \"x\",\n  \"timestamp\": \"2026-11-09T10:30:00\"\n}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+      ]}}]
+    },
+    {
+      "name": "Malformed JSON - 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/events",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "X-API-Key", "value": "{{apiKey}}"}
+        ],
+        "body": {"mode": "raw", "raw": "{\"source\": \"DataPipeline\","}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+      ]}}]
+    },
+    {
+      "name": "Invalid source and priority - 422",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/events",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "X-API-Key", "value": "{{apiKey}}"}
+        ],
+        "body": {"mode": "raw", "raw": "{\n  \"source\": \"Unknown\",\n  \"event_type\": \"PIPELINE_FAILURE\",\n  \"priority\": \"URGENT\",\n  \"message\": \"x\",\n  \"timestamp\": \"2026-11-09T10:30:00\"\n}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('422 Unprocessable', () => pm.response.to.have.status(422));",
+        "pm.test('two field errors', () => pm.expect(pm.response.json().details.length).to.eql(2));"
+      ]}}]
+    }
+  ]
+}

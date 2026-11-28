@@ -1,0 +1,15 @@
+{
+  "event_id": "cust-pipeline-run-20261109-1030",
+  "source": "DataPipeline",
+  "event_type": "PIPELINE_FAILURE",
+  "priority": "HIGH",
+  "message": "Customer data pipeline failed",
+  "timestamp": "2026-11-09T10:30:00",
+  "details": {
+    "pipeline": "Customer Data Pipeline",
+    "source_system": "SQL Server",
+    "target_system": "Snowflake",
+    "failed_records": 25,
+    "error": "Data reconciliation mismatch"
+  }
+}

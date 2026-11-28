@@ -1,0 +1,14 @@
+{
+  "source": "Jenkins",
+  "event_type": "BUILD_FAILURE",
+  "priority": "HIGH",
+  "message": "Build #187 of data-pipeline-ci failed at stage 'Unit Tests'",
+  "timestamp": "2026-11-09T12:15:00",
+  "details": {
+    "job": "data-pipeline-ci",
+    "build_number": 187,
+    "branch": "main",
+    "failed_stage": "Unit Tests",
+    "build_url": "https://jenkins.example.com/job/data-pipeline-ci/187/"
+  }
+}

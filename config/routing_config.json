@@ -1,0 +1,19 @@
+{
+  "_comment": "Routing rules are evaluated in order; the first match wins. Consumed by the routing engine in Phase 3.",
+  "default_channel": "general-alerts",
+  "channels": {
+    "data-engineering": {"display_name": "Data Engineering", "channel_id": "${CHANNEL_DATA_ENGINEERING}"},
+    "data-engineering-alerts": {"display_name": "Data Engineering Alerts", "channel_id": "${CHANNEL_DATA_ENGINEERING_ALERTS}"},
+    "devops": {"display_name": "DevOps", "channel_id": "${CHANNEL_DEVOPS}"},
+    "app-support": {"display_name": "Application Support", "channel_id": "${CHANNEL_APP_SUPPORT}"},
+    "data-quality": {"display_name": "Data Quality Monitoring", "channel_id": "${CHANNEL_DATA_QUALITY}"},
+    "general-alerts": {"display_name": "General Alerts", "channel_id": "${CHANNEL_GENERAL_ALERTS}"}
+  },
+  "rules": [
+    {"name": "pipeline-success", "source": "DataPipeline", "event_type": "PIPELINE_SUCCESS", "channel": "data-engineering"},
+    {"name": "pipeline-failure", "source": "DataPipeline", "event_type": "PIPELINE_FAILURE", "channel": "data-engineering-alerts"},
+    {"name": "jenkins-failure", "source": "Jenkins", "event_type": "BUILD_FAILURE", "channel": "devops"},
+    {"name": "api-failure", "source": "AppMonitoring", "event_type": "API_FAILURE", "channel": "app-support"},
+    {"name": "dq-failure", "source": "DataQuality", "event_type": "DQ_VALIDATION_FAILURE", "channel": "data-quality"}
+  ]
+}

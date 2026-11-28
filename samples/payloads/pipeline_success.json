@@ -1,0 +1,14 @@
+{
+  "source": "DataPipeline",
+  "event_type": "PIPELINE_SUCCESS",
+  "priority": "LOW",
+  "message": "Customer data pipeline completed successfully",
+  "timestamp": "2026-11-09T11:00:00",
+  "details": {
+    "pipeline": "Customer Data Pipeline",
+    "source_system": "SQL Server",
+    "target_system": "Snowflake",
+    "records_loaded": 125000,
+    "duration_seconds": 342
+  }
+}
